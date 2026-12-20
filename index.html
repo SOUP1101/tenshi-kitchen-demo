@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テンシのキッチン — ゲスト体験版</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#263933;background:#f0f4ed;--green:#285b48;--line:#dce5d9;--soft:#ebf2e8}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.47;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #97bca8;outline-offset:3px}button{color:inherit}button[hidden],section[hidden],div[hidden]{display:none!important}
+.shell{max-width:1120px;margin:32px auto;padding:0 20px;display:grid;grid-template-columns:212px 1fr;gap:20px;min-height:calc(100vh - 64px)}
+.sidebar,.main{border:1px solid var(--line);background:#fffdf8;border-radius:28px;box-shadow:0 12px 35px #314e3910}
+.sidebar{padding:28px 19px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;gap:9px;align-items:center;font-weight:800;font-size:19px;letter-spacing:-.04em}.brandmark{display:grid;place-items:center;background:var(--green);color:white;width:34px;height:34px;border-radius:12px}
+.nav{display:grid;gap:8px}.nav button{border:0;background:none;text-align:left;border-radius:14px;padding:14px 12px;font-weight:600}.nav button[aria-current="page"]{background:var(--soft);color:var(--green)}.nav button:hover{background:#f2f5ef}.foot{margin-top:auto;color:#65766c;font-size:12px;line-height:1.6}
+.main{padding:clamp(22px,4vw,46px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}h1{font-size:clamp(24px,4vw,32px);margin:0;letter-spacing:-.04em}.pill{font-size:12px;background:var(--soft);border-radius:40px;padding:8px 12px;color:var(--green);white-space:nowrap}
+.hero{display:flex;align-items:center;gap:24px;background:#f3f5eb;border:1px solid #e2e7d7;padding:23px;border-radius:23px;margin-bottom:26px}.hero h2{font-size:clamp(19px,3vw,25px);margin:0 0 7px}.hero p{margin:0;color:#596c5f;line-height:1.65;font-size:14px}
+.mascot{width:107px;height:118px;position:relative;flex:none;filter:drop-shadow(0 5px 0 #d4e4ce)}.halo{position:absolute;left:25px;top:0;width:58px;height:19px;border:5px solid #d6ab49;background:#fff3bd;border-radius:50%;transform:rotate(-12deg);z-index:3}.t-head{position:absolute;left:20px;top:16px;width:69px;height:60px;background:#fffdf7;border:2.5px solid #4b6659;border-radius:48% 48% 43% 43%;z-index:2}.eyes{position:absolute;left:17px;top:25px;width:8px;height:10px;border-radius:50%;background:#405d50;box-shadow:24px 0 #405d50}.smile{position:absolute;left:25px;top:37px;width:18px;height:9px;border-bottom:2px solid #405d50;border-radius:0 0 50% 50%}.t-body{position:absolute;left:20px;top:65px;width:69px;height:50px;background:#fffdf7;border:2.5px solid #4b6659;border-radius:40% 40% 26% 26%;z-index:1}.arm{position:absolute;top:76px;width:24px;height:30px;border:2px solid #4b6659;background:#fffdf7;border-radius:50%;z-index:3}.arm.left{left:10px;transform:rotate(24deg)}.arm.right{right:7px;transform:rotate(-26deg)}
+.progress{display:flex;gap:6px;margin-bottom:10px}.progress span{height:5px;flex:1;background:#e6ece2;border-radius:8px}.progress .done{background:#6a9b7c}.question{border-top:1px solid var(--line);padding:22px 0;animation:appear .35s ease both}.question:first-of-type{border-top:0}.question h2{font-size:18px;margin:0 0 15px;line-height:1.5}.step{color:#688775;font-size:13px;font-weight:750;margin-bottom:6px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choice{border:1px solid var(--line);background:white;padding:15px 12px;border-radius:14px;text-align:left;font-weight:650;display:flex;align-items:center;gap:9px}.choice:hover,.choice.selected{border-color:var(--green);background:var(--soft)}.choice .emoji{font-size:22px}
+.field{display:flex;flex-wrap:wrap;gap:9px}input{min-width:0;flex:1;background:white;color:inherit;border:1px solid #ccd9ce;border-radius:12px;padding:12px 13px;min-height:45px}.secondary,.primary{border:1px solid var(--line);background:white;border-radius:12px;padding:12px 16px;font-weight:700}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#214c3b}.secondary:hover{background:var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{padding:7px 10px;border-radius:30px;background:var(--soft);border:0;font-size:13px}.muted{color:#64756b;font-size:13px;line-height:1.75}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.card{border:1px solid var(--line);border-radius:19px;background:white;padding:20px;margin-top:12px}.card h3{margin:0 0 6px}.card p,.card li{font-size:14px;line-height:1.75}.card ul,.card ol{padding-left:22px}.recipe-meta{font-size:12px;color:var(--green);font-weight:650}.notice{padding:12px 14px;background:#f7f0de;border-radius:12px;color:#665738;font-size:13px;line-height:1.65}.setting{display:block;font-weight:700;margin:20px 0 8px}#status{min-height:24px;margin-top:12px}.result h2{margin-top:0}.empty{padding:18px;border:1px dashed var(--line);border-radius:14px}.linkbtn{background:none;border:0;text-decoration:underline;font-size:13px;padding:0;color:var(--green)}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:680px){.shell{display:block;margin:12px auto;padding:0 10px}.sidebar{padding:14px 16px;margin-bottom:12px;gap:12px;flex-direction:row;align-items:center;flex-wrap:wrap;border-radius:18px}.nav{display:flex;gap:2px;margin-left:auto}.nav button{padding:9px}.foot{display:none}.main{border-radius:18px;padding:21px 17px}.hero{padding:15px;gap:12px}.mascot{transform:scale(.8);margin:-10px}.choice{padding:12px 8px}.brand{font-size:16px}}
+
+.auth-shell{max-width:480px;margin:5vh auto;padding:16px}.auth-card{background:#fffdf8;border:1px solid var(--line);border-radius:28px;padding:30px;box-shadow:0 12px 35px #314e3910}.auth-card h1{margin-bottom:10px}.auth-card label{display:block;font-size:14px;font-weight:700;margin:14px 0 5px}.auth-card input{width:100%}.auth-card .primary{width:100%;margin-top:16px}.auth-card .actions button{flex:1}.auth-card .hero{padding:12px}.mode-card{display:flex;flex-direction:column;gap:6px;text-align:left;align-items:flex-start}.mode-card small{font-weight:400;color:#52685a;line-height:1.6}.mode-title{margin:20px 0 8px;font-weight:700}.error{color:#a13e37;font-size:13px}.foot button{margin-top:10px;width:100%;text-align:center}.session-label{display:block;font-weight:bold;margin:0 0 8px;overflow-wrap:anywhere}
+
+/* Login and registration redesign — v0.3 */
+#auth.auth-shell{max-width:1100px;min-height:100svh;margin:0 auto;padding:40px 24px;display:grid;align-items:center;font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+body:has(#auth:not([hidden])){background:#fcf4ee;color:#433b37}
+.auth-card.login-layout{display:grid;grid-template-columns:1.03fr 1fr;overflow:hidden;padding:0;border:1px solid #ecdcd1;background:#fffefa;border-radius:34px;box-shadow:0 20px 70px #7c4c3420}
+.login-illustration{position:relative;min-width:0;isolation:isolate;overflow:hidden;background:#ffe6d9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:46px 34px;min-height:610px}
+.login-illustration::before{content:"";position:absolute;z-index:-1;width:395px;height:395px;border-radius:50%;background:#fff5e8;top:46%;left:50%;transform:translate(-50%,-50%)}
+.login-illustration::after{content:"";position:absolute;z-index:-1;width:320px;height:320px;bottom:-230px;left:-85px;border-radius:50%;background:#ffd5bd}
+.login-wordmark{position:absolute;top:30px;left:32px;display:flex;gap:10px;align-items:center;font-size:19px;font-weight:850;letter-spacing:-.04em;color:#61473b}
+.login-brand-halo{width:32px;height:28px;display:grid;place-items:center;position:relative;background:#fff9f0;border-radius:11px;border:1px solid #f1cbb8}
+.login-brand-halo::before{content:"";width:19px;height:7px;border:2.5px solid #dc9b57;border-radius:50%;transform:rotate(-14deg)}
+.login-dialogue{background:#fffefa;border:1px solid #e9cbb9;border-radius:20px 20px 20px 5px;padding:16px 22px;line-height:1.7;font-size:clamp(16px,2vw,19px);font-weight:750;position:relative;box-shadow:0 5px 0 #e7bcaa55;text-align:center;animation:hello-reveal .5s ease both;z-index:2}
+.login-dialogue::after{content:"";position:absolute;bottom:-9px;left:calc(50% - 9px);width:16px;height:16px;background:#fffefa;border-right:1px solid #e9cbb9;border-bottom:1px solid #e9cbb9;transform:rotate(45deg)}
+.login-dialogue span{display:block;font-size:14px;font-weight:500;color:#7b6257}
+.login-character{position:relative;width:250px;height:292px;margin:20px 0 6px;animation:hello-reveal .6s .18s both}
+.character-shadow{position:absolute;bottom:9px;left:49px;width:150px;height:20px;background:#d49d8a35;filter:blur(3px);border-radius:50%}
+.character-halo{position:absolute;width:103px;height:35px;left:68px;top:25px;border:7px solid #d99645;border-radius:50%;background:#fff5c9;transform:rotate(-13deg);z-index:4;box-shadow:inset 0 3px #f8dfa3,0 4px #e6ab6750}
+.character-head{position:absolute;left:53px;top:61px;width:145px;height:124px;background:#fffdfa;border:3px solid #6b5146;border-radius:49% 49% 45% 45%;z-index:3;box-shadow:inset -7px -6px #f8e9de}
+.character-eyes{position:absolute;top:48px;left:43px;width:11px;height:17px;border-radius:50%;background:#5d473e;box-shadow:48px 0 #5d473e}
+.character-eyes::before,.character-eyes::after{content:"";position:absolute;top:3px;width:3px;height:4px;border-radius:50%;background:#fff;left:2px}
+.character-eyes::after{left:50px}
+.character-cheeks{position:absolute;left:24px;top:73px;background:#efb2aa;width:22px;height:10px;border-radius:50%;box-shadow:75px 0 #efb2aa;opacity:.88}
+.character-smile{position:absolute;top:72px;left:61px;width:24px;height:13px;border-bottom:3px solid #6b5146;border-radius:50%}
+.character-body{position:absolute;top:169px;left:54px;width:143px;height:87px;border:3px solid #6b5146;border-radius:44% 44% 29% 29%;background:#fffdfa;z-index:1;box-shadow:inset -8px -6px #f8e9de}
+.character-arm{position:absolute;top:181px;width:44px;height:59px;border:3px solid #6b5146;background:#fffdfa;border-radius:50%;z-index:2;box-shadow:inset -5px -3px #f8e9de}
+.character-arm.left{left:35px;transform:rotate(27deg)}.character-arm.right{right:32px;transform:rotate(-27deg)}
+.character-foot{position:absolute;top:239px;width:45px;height:34px;background:#fffdfa;border:3px solid #6b5146;border-top:0;border-radius:0 0 53% 53%;z-index:2}
+.character-foot.left{left:75px;transform:rotate(9deg)}.character-foot.right{right:67px;transform:rotate(-8deg)}
+.character-sparkle{position:absolute;color:#d59655;font-size:28px;line-height:1;transform:rotate(-12deg);font-family:system-ui}
+.character-sparkle.one{top:70px;left:14px}.character-sparkle.two{top:145px;right:5px;font-size:22px}.character-sparkle.three{top:32px;right:34px;font-size:17px}
+.login-character-name{font-size:17px;font-weight:800;letter-spacing:.13em;color:#74554a}
+.login-content{padding:clamp(32px,5vw,62px) clamp(24px,5vw,56px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.login-content h1{font-size:32px;color:#483b35;font-weight:850;margin:0 0 22px}
+.login-content label{color:#594b44;font-size:14px;margin:18px 0 8px;font-weight:750}
+.login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px;padding:5px;border-radius:15px;background:#f4ede7}
+.login-tab{border:0;background:transparent;border-radius:11px;min-height:44px;font-weight:750;color:#77645a;padding:9px 12px}
+.login-tab[aria-pressed="true"]{color:#76503f;background:#fffefa;box-shadow:0 2px 7px #5234211a}
+.login-content input{border:1px solid #e3d5cb;border-radius:14px;background:#fffefa;color:#433b37;height:52px;padding:12px 15px;font-size:16px}
+.login-content input::placeholder{color:#9b8a80;font-size:14px}
+.login-content input:focus-visible,.login-content button:focus-visible{outline:3px solid #dbb69d;outline-offset:2px}
+.login-password{position:relative}.login-password input{padding-right:63px}
+.password-toggle{position:absolute;right:7px;top:7px;height:38px;min-width:46px;border:0;background:#f7eee6;color:#725549;border-radius:9px;font-size:13px;font-weight:700}
+.login-content .primary{background:#a74e43;border-color:#a74e43;border-radius:14px;min-height:52px;margin-top:23px;box-shadow:0 4px 0 #843b32aa;font-weight:800}
+.login-content .primary:hover{background:#934237;border-color:#934237}
+.login-content .error{min-height:20px;font-size:13px;margin:10px 0 3px;line-height:1.5;color:#a53a32}
+.login-content .guest-button{width:100%;border:1.5px solid #d8c3b6;background:#fffefa;color:#695046;border-radius:14px;min-height:50px;font-weight:750;box-shadow:none}
+.login-content .guest-button:hover{background:#fff4e9}
+.login-separator{display:flex;align-items:center;gap:12px;color:#9a8677;font-size:12px;margin:5px 0 13px}
+.login-separator::before,.login-separator::after{content:"";height:1px;background:#e9dcd1;flex:1}
+.login-content .test-note{font-size:12px;line-height:1.8;color:#7b6e65;margin:20px 0 0}
+.auth-hint{font-size:12px;color:#806d61;line-height:1.6;margin:8px 0 0}
+@keyframes hello-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){#auth.auth-shell{padding:18px 12px}.auth-card.login-layout{grid-template-columns:1fr;max-width:500px;width:100%;margin:0 auto;border-radius:26px}.login-illustration{min-height:0;padding:64px 16px 15px}.login-wordmark{top:17px;left:20px;font-size:16px}.login-illustration::before{width:260px;height:260px}.login-dialogue{padding:9px 18px;font-size:15px}.login-dialogue span{font-size:12px}.login-character{scale:.63;margin:-36px 0 -48px}.login-character-name{font-size:13px}.login-content{padding:26px 24px 28px}.login-content h1{font-size:25px;margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.login-character,.login-dialogue{animation:none}}
+
+.mascot .t-head,.mascot .t-body,.mascot .arm{background:#fffdfa;border-color:#6b5146}.mascot .eyes{background:#5d473e;box-shadow:24px 0 #5d473e}.mascot .smile{border-color:#6b5146}.mascot .halo{border-color:#d99645;background:#fff5c9}.mascot .t-head::after{content:"";position:absolute;width:10px;height:5px;border-radius:50%;background:#efb2aa;top:39px;left:9px;box-shadow:37px 0 #efb2aa}
+
+/* v0.4: Guided setup, and a shared visual language for the cooking workspace. */
+:root{--green:#a74e43;--line:#eadbd1;--soft:#fff0e6;background:#fcf4ee;color:#493d36}
+body{background:#fcf4ee}
+.sidebar,.main{background:#fffefa;box-shadow:0 12px 34px #7c4c3410;border-color:#ebddd2}
+.brandmark{background:#a74e43}.nav button[aria-current="page"]{color:#9b483d}.nav button:hover{background:#fff0e6}
+.hero{background:#ffe6d9;border-color:#efcdbb}.hero p,.muted{color:#75645b}.hero h2{color:#543e34}
+.primary:hover{background:#934237}.choice:hover,.choice.selected{border-color:#ae6254;background:#fff0e6}
+.pill,.chip{color:#914c40}.progress .done{background:#d99c82}.step{color:#9a6254}
+.setup-shell{width:min(100%,850px);min-height:100svh;margin:auto;padding:32px 16px;display:grid;align-content:center}
+.setup-panel{background:#fffefa;border:1px solid #ebd9cb;border-radius:32px;box-shadow:0 18px 60px #7c4c3418;overflow:hidden}
+.setup-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 30px;border-bottom:1px solid #f0e5dc}
+.setup-top button{background:transparent;border:0;font-size:13px;color:#795c50;padding:8px}
+.setup-track{display:flex;gap:7px;margin:20px 32px 0}.setup-track span{height:6px;flex:1;background:#f3e6dd;border-radius:20px}.setup-track .active{background:#cf8f76}
+.setup-stage{padding:28px 42px 32px;animation:hello-reveal .4s ease both}
+.setup-greeting{display:flex;gap:18px;align-items:center;margin-bottom:24px}
+.setup-greeting .mascot{flex:none}.speech{padding:16px 22px;border:1px solid #efd3c2;background:#fff1e7;border-radius:22px;position:relative}
+.speech h1{font-size:clamp(20px,3.5vw,28px);line-height:1.55;margin:0 0 6px}.speech p{margin:0;font-size:14px;color:#725a4e;line-height:1.75}
+.setup-welcome{text-align:center;padding:12px 0 18px}.setup-welcome .login-character{margin:0 auto 0}.setup-welcome h1{font-size:30px;margin:10px 0 12px}.setup-welcome p{line-height:1.8;color:#705c51;margin:0}
+.setup-actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px}.setup-actions .primary{min-width:150px}
+.setup-modes{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.setup-mode{padding:22px 17px;min-height:190px;display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:8px;background:#fffefa;border:2px solid #eadbd1;border-radius:23px;color:#624b40}
+.setup-mode.selected{border-color:#a74e43;background:#fff0e6;box-shadow:0 0 0 2px #f9e0d7}
+.setup-mode strong{font-size:18px}.setup-mode .mode-symbol{font-size:32px}.setup-mode small{font-size:14px;line-height:1.65;color:#735f55;font-weight:400}
+.setup-mode .mode-check{font-size:12px;color:#9b483d;font-weight:750;visibility:hidden}.setup-mode.selected .mode-check{visibility:visible}
+.setup-input-label{font-weight:750;display:block;margin-bottom:8px}.setup-field{display:flex;gap:8px}.setup-field input{width:100%}.setup-status{font-size:13px;color:#a74e43;min-height:20px}
+.setup-small{font-size:13px;color:#75645b;line-height:1.7}
+@media(max-width:620px){.setup-shell{padding:12px}.setup-panel{border-radius:22px}.setup-top{padding:16px 18px}.setup-track{margin:16px 18px 0}.setup-stage{padding:22px 18px}.setup-greeting{gap:10px}.setup-greeting .mascot{scale:.8;margin:-10px}.speech{padding:12px}.setup-modes{grid-template-columns:1fr}.setup-mode{min-height:0;padding:15px}.setup-actions .primary{min-width:0}.setup-welcome .login-character{scale:.8;margin:-15px auto -12px}.setup-welcome h1{font-size:23px}.setup-actions button{flex:1}}
+
+
+/* v0.5: kitchen questionnaire and recipe cards */
+#kitchen .hero{position:relative;overflow:hidden;border-radius:24px;padding:25px 27px}
+#kitchen .hero::after{content:"✦";position:absolute;right:24px;top:18px;color:#dc9b57;font-size:23px}
+#kitchen .hero h2{font-size:24px}
+#kitchen .hero p{max-width:530px;font-size:15px}
+.kitchen-progress-header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;font-size:14px;color:#806456;font-weight:700}
+#kitchen .progress{margin-bottom:18px}
+#kitchen .progress span{height:7px}
+#kitchen .question{border:1px solid #ecddd1;border-radius:22px;background:#fffefa;padding:22px 20px;margin-bottom:14px;animation:appear .35s ease both}
+#kitchen .question h2{font-size:20px;margin-bottom:17px}
+#kitchen .choice{padding:17px 14px;border-radius:15px;font-size:15px;min-height:56px}
+#kitchen .choice.selected{border:2px solid #a74e43;padding:16px 13px;box-shadow:0 2px 0 #e2b9aa}
+#kitchen .choice .emoji{font-size:25px}
+#kitchen .actions{margin-top:14px}
+#kitchen .choices.compact{grid-template-columns:repeat(4,minmax(0,1fr))}
+#kitchen .choices.compact .choice{justify-content:center}
+#kitchen .field input{min-height:48px;width:0}
+#kitchen .primary{min-height:46px}
+#kitchen .result h2{font-size:25px}
+.result-summary{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}.result-summary span{color:#805348;background:#fff0e6;border:1px solid #f0d9cc;padding:6px 10px;border-radius:20px;font-size:13px}
+.recipe-card{border:1px solid #ecddd1;border-radius:23px;overflow:hidden;background:#fffefa;margin-bottom:17px;box-shadow:0 6px 16px #7c4c340c}
+.recipe-top{background:#fff0e6;padding:19px 22px;display:flex;align-items:center;gap:16px}
+.recipe-icon{display:grid;place-items:center;background:#fffefa;border:1px solid #f1d4c3;border-radius:18px;width:58px;height:58px;flex:none;font-size:31px}
+.recipe-title{font-size:20px;margin:4px 0 5px;line-height:1.5;color:#523d33}.recipe-meta{color:#916455;font-size:13px}
+.recipe-details{padding:19px 22px}.recipe-details h4{margin:14px 0 9px;font-size:15px;color:#805548}
+.recipe-ingredients{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.recipe-ingredients li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f2e9e2;padding:9px 0;font-size:14px;line-height:1.5}
+.recipe-ingredients li span:last-child{color:#785c4d;text-align:right;flex:none;font-weight:650}
+.recipe-steps{padding-left:24px;margin:0}.recipe-steps li{padding:6px 0 8px;font-size:14px;line-height:1.75}
+.recipe-match{font-size:13px;color:#78655a;margin:10px 0 0;line-height:1.6}
+.recipe-amount-note{font-size:12px;color:#79685f;margin:8px 0 0}
+#result-controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#result-controls button{min-height:45px}
+@media(max-width:620px){#kitchen .hero{padding:18px 13px}#kitchen .hero h2{font-size:19px}#kitchen .hero::after{display:none}#kitchen .question{padding:17px 14px}#kitchen .choices.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-ingredients{grid-template-columns:1fr}.recipe-top,.recipe-details{padding:16px}.recipe-title{font-size:18px}}
+
+
+.saved-header{margin-bottom:14px}.saved-header p{margin-top:8px}.recipe-save{margin-top:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.recipe-save button{font-size:14px}.recipe-source{font-size:12px;font-weight:700;color:#85594e;margin:0 0 8px}.ai-box{background:#fff1e7;border:1px solid #edd5c5;border-radius:20px;padding:17px;margin-bottom:18px}.ai-box p{font-size:14px;line-height:1.65;margin:3px 0 12px}.ai-box h3{margin:0 0 6px}.ai-status{font-size:13px;color:#8a5648}.danger-area{margin-top:26px;padding-top:18px;border-top:1px solid #eadbd1}.danger-area input{width:100%}.danger-area button{margin-top:10px}.danger-area h3{font-size:16px}.danger-area label{display:block;margin:6px 0}.danger-area .secondary{color:#9d3d35}.saved-empty{padding:20px;background:#fff0e6;border-radius:20px;color:#795548}.saved-actions{display:flex;gap:9px;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section class="auth-shell" id="auth">
+<div class="auth-card login-layout">
+  <div class="login-illustration">
+    <div class="login-wordmark"><span class="login-brand-halo" aria-hidden="true"></span>テンシのキッチン</div>
+    <div class="login-dialogue">こんにちは！テンシだよ。<span>今日も楽しく料理しよう！</span></div>
+    <div class="login-character" role="img" aria-label="にっこり笑う、頭に金色の輪っかをつけた白いキャラクター、テンシ">
+      <div class="character-shadow"></div><span aria-hidden="true" class="character-sparkle one">✦</span><span aria-hidden="true" class="character-sparkle two">✧</span><span aria-hidden="true" class="character-sparkle three">✦</span>
+      <div class="character-halo"></div><div class="character-body"></div><div class="character-arm left"></div><div class="character-arm right"></div><div class="character-foot left"></div><div class="character-foot right"></div>
+      <div class="character-head"><div class="character-eyes"></div><div class="character-cheeks"></div><div class="character-smile"></div></div>
+    </div>
+    <div class="login-character-name">テンシ</div>
+  </div>
+  <div class="login-content">
+    <h1 id="auth-title">ゲスト体験版</h1>
+    <div class="login-tabs" hidden aria-label="ログイン方式"><button type="button" class="login-tab" id="auth-login" aria-pressed="true">ログイン</button><button type="button" class="login-tab" id="auth-switch" aria-pressed="false">新規登録</button></div>
+    <form id="auth-form" hidden>
+      <label for="nickname">ニックネーム</label><input id="nickname" autocomplete="username" required maxlength="24" placeholder="ニックネームを入力">
+      <label for="password">パスワード</label><div class="login-password"><input id="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="パスワードを入力"><button type="button" id="password-toggle" class="password-toggle" aria-pressed="false" aria-controls="password">表示</button></div>
+      <div id="pilot-field" hidden><label for="pilot-code">招待コード</label><input id="pilot-code" type="password" autocomplete="off" maxlength="128" placeholder="管理者から受け取ったコード"></div><p class="auth-hint" id="signup-hint" hidden>ニックネームは英数字・_ の3〜24文字。パスワードは12〜128文字。</p>
+      <button class="primary" type="submit" id="auth-submit">ログイン</button>
+    </form>
+    <p id="auth-error" class="error" role="alert"></p>
+    <div class="login-separator" hidden>または</div>
+    <button class="secondary guest-button" id="guest" type="button">ゲストで始める</button>
+    <p class="test-note" id="privacy-note">公開用のゲスト体験版です。登録せずに、15種類のサンプルレシピを探せます。入力や保存した料理はこのページを開いている間だけ保持され、AI生成とアカウント機能は利用できません。</p>
+  </div>
+</div></section>
+<section id="setup" class="setup-shell" hidden>
+<div class="setup-panel">
+<div class="setup-top"><div class="brand"><span class="login-brand-halo" aria-hidden="true"></span> テンシのキッチン</div><button id="setup-exit">終了</button></div>
+<div class="setup-track" aria-label="初期設定の進行状況"><span class="active"></span><span></span><span></span></div>
+<section id="setup-welcome" class="setup-stage">
+<div class="setup-welcome"><div class="login-character" role="img" aria-label="にっこり笑う、頭に金色の輪っかをつけた白いキャラクター、テンシ">
+      <div class="character-shadow"></div><span aria-hidden="true" class="character-sparkle one">✦</span><span aria-hidden="true" class="character-sparkle two">✧</span><span aria-hidden="true" class="character-sparkle three">✦</span>
+      <div class="character-halo"></div><div class="character-body"></div><div class="character-arm left"></div><div class="character-arm right"></div><div class="character-foot left"></div><div class="character-foot right"></div>
+      <div class="character-head"><div class="character-eyes"></div><div class="character-cheeks"></div><div class="character-smile"></div></div>
+    </div>
+    <h1>こんにちは！テンシだよ。</h1><p>テンシのキッチンへようこそ！<br>あなたに合った料理の楽しみ方を、一緒に見つけよう。</p></div>
+<div class="setup-actions"><span></span><button class="primary" id="setup-start">はじめる</button></div>
+</section>
+<section id="setup-mode" class="setup-stage" hidden>
+<div class="setup-greeting"><div class="mascot" role="img" aria-label="テンシ"><div class="halo"></div><div class="t-head"><div class="eyes"></div><div class="smile"></div></div><div class="t-body"></div><div class="arm left"></div><div class="arm right"></div></div><div class="speech"><h1>どんなふうに料理を楽しみたい？</h1><p>好みのサポートスタイルを選んでね。後から変更できるよ。</p></div></div>
+<div id="setup-mode-choices" class="setup-modes">
+<button type="button" class="setup-mode" data-mode="challenge" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">🍳</span><strong>チャレンジモード</strong><small>新しい料理や調理方法を試したい人に。少し手の込んだ料理にも挑戦できるよ。</small><span class="mode-check">✓ 選択中</span></button>
+<button type="button" class="setup-mode" data-mode="gentle" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">🌷</span><strong>継続モード</strong><small>手軽な料理を楽しみたい人に。シンプルな手順と気軽な提案が中心だよ。</small><span class="mode-check">✓ 選択中</span></button>
+</div><div class="setup-actions"><button class="secondary" id="setup-back-welcome">戻る</button><button class="primary" id="setup-next" disabled>次へ</button></div>
+</section>
+<section id="setup-ingredients" class="setup-stage" hidden>
+<div class="setup-greeting"><div class="mascot" role="img" aria-label="テンシ"><div class="halo"></div><div class="t-head"><div class="eyes"></div><div class="smile"></div></div><div class="t-body"></div><div class="arm left"></div><div class="arm right"></div></div><div class="speech"><h1>避けたい食材はある？</h1><p>苦手なものを教えてね。なければそのまま進めるよ。</p></div></div>
+<label class="setup-input-label" for="setup-ingredient-input">使いたくない食材（複数可）</label>
+<form id="setup-add-form" class="setup-field"><input id="setup-ingredient-input" maxlength="100" placeholder="例：なす、しいたけ"><button class="secondary" type="submit">＋ 追加</button></form>
+<div id="setup-chips" class="chips" aria-live="polite"></div>
+<p class="setup-small">この設定は後から変更できます。病名やアレルギーなどの健康情報は入力しないでください。食材の好みのための機能であり、アレルギーの安全性を保証するものではありません。</p>
+<p id="setup-status" class="setup-status" role="status"></p>
+<div class="setup-actions"><button class="secondary" id="setup-back-modes">戻る</button><button class="primary" id="setup-finish">キッチンへ</button></div>
+</section>
+</div></section>
+
+<div class="shell" id="app-shell" hidden>
+<aside class="sidebar"><div class="brand"><span class="brandmark">T</span> テンシのキッチン</div><nav class="nav" aria-label="メニュー"><button id="nav-kitchen" aria-current="page">🍳 キッチン</button><button id="nav-saved">♡ 保存した料理</button><button id="nav-settings">⚙ 設定</button></nav><div class="foot" style="display:block"><span class="session-label" id="session-label"></span><button class="secondary" id="logout">ログアウト</button></div></aside>
+<main class="main">
+<section id="kitchen">
+<header><h1>キッチン</h1><span class="pill" id="mode-pill">継続モード</span></header>
+<div class="hero"><div class="mascot" role="img" aria-label="輪っかのあるキャラクター、テンシ"><div class="halo"></div><div class="t-head"><div class="eyes"></div><div class="smile"></div></div><div class="t-body"></div><div class="arm left"></div><div class="arm right"></div></div><div><h2>こんにちは、テンシだよ！</h2><p><span id="coach-copy">今日は何を作ろう？質問に答えて、料理のアイデアを見つけよう。</span></p></div></div>
+<div class="kitchen-progress-header"><span>料理の条件</span><span id="question-progress">1 / 5</span></div>
+<div class="progress" aria-label="質問の進み具合"><span class="done"></span><span></span><span></span><span></span><span></span></div>
+<div id="wizard">
+<section class="question" id="q1"><div class="step">質問 1 / 5</div><h2>何をつくる？</h2><div class="choices" id="types"><button class="choice" data-type="meal" aria-pressed="false"><span class="emoji">🍚</span>一食</button><button class="choice" data-type="snack" aria-pressed="false"><span class="emoji">🧁</span>おやつ</button><button class="choice" data-type="bento" aria-pressed="false"><span class="emoji">🍱</span>お弁当</button><button class="choice" data-type="dish" aria-pressed="false"><span class="emoji">🍳</span>一品</button></div></section>
+<section class="question" id="q2" hidden><div class="step">質問 2 / 5</div><h2>使いたい食材は？（複数可）</h2><form class="field" id="ingredient-form"><input id="ingredient" aria-label="使いたい食材" placeholder="例：卵、キャベツ" maxlength="100"><button class="secondary" type="submit">＋ 追加</button></form><div id="ingredients" class="chips" aria-live="polite"></div><div class="actions"><button class="secondary" id="no-ingredients">特になし</button><button class="primary" id="next">次へ</button></div></section>
+<section class="question" id="q3" hidden><div class="step">質問 3 / 5</div><h2>調理時間は？</h2><div class="choices compact" id="times"><button class="choice" data-time="15" aria-pressed="false">15分以内</button><button class="choice" data-time="30" aria-pressed="false">30分以内</button><button class="choice" data-time="60" aria-pressed="false">1時間以内</button><button class="choice" data-time="999" aria-pressed="false">指定なし</button></div></section>
+<section class="question" id="q4" hidden><div class="step">質問 4 / 5</div><h2>何人分つくる？</h2><div class="choices compact" id="servings"><button class="choice" data-servings="1" aria-pressed="false">1人分</button><button class="choice" data-servings="2" aria-pressed="false">2人分</button><button class="choice" data-servings="3" aria-pressed="false">3人分</button><button class="choice" data-servings="4" aria-pressed="false">4人分</button></div></section>
+<section class="question" id="q5" hidden><div class="step">質問 5 / 5</div><h2>どんな料理がいい？</h2><div class="choices compact" id="cuisines"><button class="choice" data-cuisine="japanese" aria-pressed="false">🍙 和食</button><button class="choice" data-cuisine="western" aria-pressed="false">🍝 洋食</button><button class="choice" data-cuisine="chinese" aria-pressed="false">🥟 中華</button><button class="choice" data-cuisine="any" aria-pressed="false">おまかせ</button></div><div class="actions"><button id="show" class="primary" disabled>料理のアイデアを見る</button></div></section>
+</div>
+<section id="results" class="result" hidden aria-live="polite"><h2>テンシの料理アイデア</h2><p class="muted">登録済みのサンプルレシピから選んだ候補です。</p><div id="result-summary" class="result-summary"></div><p id="result-note" class="muted"></p><div id="ai-panel" class="ai-box" hidden><h3>テンシに新しい料理を考えてもらう</h3><p>AIの料理案は試作です。料理の条件と食材の好みをAIに送信します。個人情報や健康情報は入力しないでください。内容や食材、調理方法を確認してから使ってください。</p><button class="primary" id="ai-generate">AIで料理を考える</button><p id="ai-status" class="ai-status" role="status"></p><div id="ai-result"></div></div><div id="cards"></div><div id="result-controls"><button id="edit" class="secondary">回答を変更</button><button id="more-recipes" class="secondary" hidden>他の候補を見る</button><button id="restart" class="primary">もう一度はじめる</button></div></section>
+</section>
+<section id="saved-page" hidden><header class="saved-header"><h1>保存した料理</h1></header><p class="muted">また作りたい料理をここから見つけられるよ。</p><div id="saved-status" role="status" class="muted"></div><div id="saved-cards"></div></section>
+<section id="settings" hidden>
+<header><h1>食材の設定</h1></header><p class="mode-title">テンシのサポートスタイル</p><div class="choices" id="modes">
+<button class="choice mode-card" data-mode="challenge"><strong>チャレンジモード</strong><small>新しい料理や調理方法に挑戦する。</small></button>
+<button class="choice mode-card" data-mode="gentle"><strong>継続モード</strong><small>手軽な料理を、無理なく楽しむ。</small></button></div>
+<p class="mode-title">食材の好み</p><p>料理の候補に含めたくない食材を登録できます。</p><label class="setting" for="excluded">避けたい食材（読点またはカンマで区切る）</label><input id="excluded" style="width:100%" placeholder="例：なす、しいたけ" maxlength="300"><div class="actions"><button class="primary" id="save">保存する</button><button class="secondary" id="clear">設定を消去</button></div><p id="status" role="status" class="muted"></p><p class="notice">一般的な食材の好みに使う設定です。アレルギーの安全性や混入を判定できません。原材料表示を確認してください。</p><p class="muted"><span id="storage-note">ゲストの設定は今回のセッションのみです。</span></p>
+<div id="account-area" class="danger-area" hidden><h3>アカウントの削除</h3><p class="muted">アカウントと設定、保存した料理を削除します。この操作は取り消せません。</p><form id="delete-account-form"><label for="delete-password">確認用パスワード</label><input id="delete-password" type="password" required maxlength="128" autocomplete="current-password"><button class="secondary" type="submit">アカウントを削除する</button></form><p id="delete-account-status" class="error" role="status"></p></div></section>
+</main></div>
+<script>
+'use strict';
+// A small, editable local recipe collection. All times are approximate.
+const recipes = [
+ {
+  "type": [
+   "meal",
+   "bento"
+  ],
+  "cuisine": "japanese",
+  "name": "鮭とごはんのお弁当",
+  "time": 25,
+  "icon": "🍱",
+  "items": [
+   {
+    "name": "鮭",
+    "amount": 1,
+    "unit": "切れ"
+   },
+   {
+    "name": "ごはん",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "卵",
+    "amount": 1,
+    "unit": "個"
+   },
+   {
+    "name": "ブロッコリー",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "name": "塩",
+    "amount": null,
+    "unit": "適量"
+   }
+  ],
+  "steps": [
+   "鮭を焼き、中まで火を通す。",
+   "卵焼きを作り、ブロッコリーをゆでる。",
+   "ごはんとおかずを盛り付ける。お弁当は冷ましてから詰める。"
+  ]
+ },
+ {
+  "type": [
+   "dish"
+  ],
+  "cuisine": "chinese",
+  "name": "キャベツと卵の炒めもの",
+  "time": 15,
+  "icon": "🍳",
+  "items": [
+   {
+    "name": "キャベツ",
+    "amount": 120,
+    "unit": "g"
+   },
+   {
+    "name": "卵",
+    "amount": 2,
+    "unit": "個"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "小さじ"
+   },
+   {
+    "name": "塩",
+    "amount": null,
+    "unit": "適量"
+   },
+   {
+    "name": "こしょう",
+    "amount": null,
+    "unit": "適量"
+   }
+  ],
+  "steps": [
+   "キャベツを食べやすく切る。",
+   "フライパンでキャベツを炒め、溶き卵を加えて火を通す。",
+   "塩とこしょうで味を整える。"
+  ]
+ },
+ {
+  "type": [
+   "meal",
+   "bento"
+  ],
+  "cuisine": "japanese",
+  "name": "鶏そぼろごはん",
+  "time": 25,
+  "icon": "🍚",
+  "items": [
+   {
+    "name": "鶏ひき肉",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "name": "ごはん",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "卵",
+    "amount": 1,
+    "unit": "個"
+   },
+   {
+    "name": "しょうゆ",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "砂糖",
+    "amount": 1,
+    "unit": "小さじ"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "小さじ"
+   },
+   {
+    "name": "枝豆",
+    "amount": 40,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "鶏ひき肉をしょうゆと砂糖で炒め、中まで火を通す。",
+   "卵を炒り卵にし、枝豆を加熱する。",
+   "ごはんに盛り付ける。"
+  ]
+ },
+ {
+  "type": [
+   "meal",
+   "dish"
+  ],
+  "cuisine": "western",
+  "name": "トマトとチーズのパスタ",
+  "time": 25,
+  "icon": "🍝",
+  "items": [
+   {
+    "name": "パスタ",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "name": "トマト",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "チーズ",
+    "amount": 30,
+    "unit": "g"
+   },
+   {
+    "name": "にんにく",
+    "amount": 0.5,
+    "unit": "片"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "塩",
+    "amount": null,
+    "unit": "適量"
+   }
+  ],
+  "steps": [
+   "パスタを袋の表示に従ってゆでる。",
+   "にんにくとトマトを油で炒める。",
+   "パスタとソースを混ぜ、チーズをのせる。"
+  ]
+ },
+ {
+  "type": [
+   "snack"
+  ],
+  "cuisine": "western",
+  "name": "バナナパンケーキ",
+  "time": 20,
+  "icon": "🥞",
+  "items": [
+   {
+    "name": "バナナ",
+    "amount": 0.5,
+    "unit": "本"
+   },
+   {
+    "name": "卵",
+    "amount": 1,
+    "unit": "個"
+   },
+   {
+    "name": "牛乳",
+    "amount": 60,
+    "unit": "ml"
+   },
+   {
+    "name": "小麦粉",
+    "amount": 70,
+    "unit": "g"
+   },
+   {
+    "name": "ベーキングパウダー",
+    "amount": 0.5,
+    "unit": "小さじ"
+   },
+   {
+    "name": "油",
+    "amount": null,
+    "unit": "適量"
+   }
+  ],
+  "steps": [
+   "バナナをつぶし、卵と牛乳を混ぜる。",
+   "小麦粉とベーキングパウダーを混ぜる。",
+   "フライパンで両面を焼き、中まで火を通す。"
+  ]
+ },
+ {
+  "type": [
+   "snack"
+  ],
+  "cuisine": "western",
+  "name": "りんごヨーグルト",
+  "time": 10,
+  "icon": "🍎",
+  "items": [
+   {
+    "name": "りんご",
+    "amount": 0.5,
+    "unit": "個"
+   },
+   {
+    "name": "ヨーグルト",
+    "amount": 120,
+    "unit": "g"
+   },
+   {
+    "name": "グラノーラ",
+    "amount": 35,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "りんごを洗い、食べやすく切る。",
+   "ヨーグルトとグラノーラを器に入れ、りんごをのせる。"
+  ]
+ },
+ {
+  "type": [
+   "dish",
+   "bento"
+  ],
+  "cuisine": "western",
+  "name": "じゃがいものハーブソテー",
+  "time": 20,
+  "icon": "🥔",
+  "items": [
+   {
+    "name": "じゃがいも",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "塩",
+    "amount": null,
+    "unit": "適量"
+   },
+   {
+    "name": "パセリ",
+    "amount": null,
+    "unit": "適量"
+   }
+  ],
+  "steps": [
+   "じゃがいもを切って下ゆでする。",
+   "油を熱したフライパンで表面を焼く。",
+   "塩とパセリで味を整える。"
+  ]
+ },
+ {
+  "type": [
+   "dish"
+  ],
+  "cuisine": "japanese",
+  "name": "豆腐とわかめのお味噌汁",
+  "time": 15,
+  "icon": "🥣",
+  "items": [
+   {
+    "name": "豆腐",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "name": "わかめ",
+    "amount": 2,
+    "unit": "g"
+   },
+   {
+    "name": "ねぎ",
+    "amount": 10,
+    "unit": "g"
+   },
+   {
+    "name": "味噌",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "だし",
+    "amount": 200,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   "だしを温め、豆腐とねぎを加える。",
+   "わかめを加えて火を通す。",
+   "火を弱めて味噌を溶く。"
+  ]
+ },
+ {
+  "type": [
+   "meal",
+   "bento"
+  ],
+  "cuisine": "chinese",
+  "name": "卵と野菜のチャーハン",
+  "time": 15,
+  "icon": "🍚",
+  "items": [
+   {
+    "name": "ごはん",
+    "amount": 180,
+    "unit": "g"
+   },
+   {
+    "name": "卵",
+    "amount": 1,
+    "unit": "個"
+   },
+   {
+    "name": "ねぎ",
+    "amount": 20,
+    "unit": "g"
+   },
+   {
+    "name": "にんじん",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "しょうゆ",
+    "amount": 1,
+    "unit": "小さじ"
+   }
+  ],
+  "steps": [
+   "ねぎとにんじんを細かく切る。",
+   "油で野菜と卵を炒め、卵に火が通ったらごはんを加える。",
+   "しょうゆで味を整える。"
+  ]
+ },
+ {
+  "type": [
+   "meal",
+   "bento"
+  ],
+  "cuisine": "western",
+  "name": "トマトオムライス",
+  "time": 25,
+  "icon": "🍳",
+  "items": [
+   {
+    "name": "ごはん",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "卵",
+    "amount": 2,
+    "unit": "個"
+   },
+   {
+    "name": "玉ねぎ",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "name": "ケチャップ",
+    "amount": 2,
+    "unit": "大さじ"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "大さじ"
+   }
+  ],
+  "steps": [
+   "玉ねぎを炒め、ごはんとケチャップを加える。",
+   "溶き卵をフライパンで焼き、火を通す。",
+   "ごはんに卵をのせる。"
+  ]
+ },
+ {
+  "type": [
+   "snack"
+  ],
+  "cuisine": "japanese",
+  "name": "きなこ白玉",
+  "time": 25,
+  "icon": "🍡",
+  "items": [
+   {
+    "name": "白玉粉",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "name": "水",
+    "amount": 55,
+    "unit": "ml"
+   },
+   {
+    "name": "きなこ",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "砂糖",
+    "amount": 1,
+    "unit": "小さじ"
+   }
+  ],
+  "steps": [
+   "白玉粉に水を少しずつ加えてこねる。",
+   "小さく丸め、湯でゆでて水に取る。",
+   "水を切り、きなこと砂糖をまぶす。"
+  ]
+ },
+ {
+  "type": [
+   "snack"
+  ],
+  "cuisine": "chinese",
+  "name": "ごま団子風もち",
+  "time": 25,
+  "icon": "🍡",
+  "items": [
+   {
+    "name": "白玉粉",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "name": "水",
+    "amount": 55,
+    "unit": "ml"
+   },
+   {
+    "name": "あんこ",
+    "amount": 35,
+    "unit": "g"
+   },
+   {
+    "name": "白ごま",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "油",
+    "amount": 1,
+    "unit": "小さじ"
+   }
+  ],
+  "steps": [
+   "白玉粉と水を混ぜて生地を作る。",
+   "小さく分け、あんこを包んで表面にごまをつける。",
+   "少量の油を敷いたフライパンに並べ、少量の水を加えてふたをし、生地が中まで加熱されるまで焼く。"
+  ]
+ },
+ {
+  "type": [
+   "dish"
+  ],
+  "cuisine": "chinese",
+  "name": "きゅうりのごま和え",
+  "time": 10,
+  "icon": "🥒",
+  "items": [
+   {
+    "name": "きゅうり",
+    "amount": 1,
+    "unit": "本"
+   },
+   {
+    "name": "ごま油",
+    "amount": 1,
+    "unit": "小さじ"
+   },
+   {
+    "name": "しょうゆ",
+    "amount": 1,
+    "unit": "小さじ"
+   },
+   {
+    "name": "白ごま",
+    "amount": 1,
+    "unit": "小さじ"
+   }
+  ],
+  "steps": [
+   "きゅうりを洗い、食べやすく切る。",
+   "ごま油、しょうゆ、白ごまを混ぜて和える。"
+  ]
+ },
+ {
+  "type": [
+   "dish",
+   "bento"
+  ],
+  "cuisine": "japanese",
+  "name": "じゃがいもの甘辛煮",
+  "time": 25,
+  "icon": "🥔",
+  "items": [
+   {
+    "name": "じゃがいも",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "name": "だし",
+    "amount": 100,
+    "unit": "ml"
+   },
+   {
+    "name": "しょうゆ",
+    "amount": 1,
+    "unit": "大さじ"
+   },
+   {
+    "name": "砂糖",
+    "amount": 1,
+    "unit": "小さじ"
+   }
+  ],
+  "steps": [
+   "じゃがいもの皮をむいて切る。",
+   "だし、しょうゆ、砂糖で柔らかくなるまで煮る。"
+  ]
+ },
+ {
+  "type": [
+   "meal"
+  ],
+  "cuisine": "western",
+  "name": "チーズと野菜のトースト",
+  "time": 15,
+  "icon": "🥪",
+  "items": [
+   {
+    "name": "食パン",
+    "amount": 2,
+    "unit": "枚"
+   },
+   {
+    "name": "トマト",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "name": "チーズ",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "name": "レタス",
+    "amount": 30,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "トマトを切り、食パンにトマトとチーズをのせる。",
+   "チーズが溶けるまでトーストする。",
+   "レタスを洗って添える。"
+  ]
+ }
+];
+const $=id=>document.getElementById(id);
+const state={type:null,ingredients:[],time:null,servings:null,cuisine:null,excluded:[],resultOffset:0};
+const split=s=>s.split(/[、,，\n]/).map(v=>v.trim()).filter(Boolean);
+const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const aliases={'たまご':'卵','タマゴ':'卵','egg':'卵','やさい':'野菜','ご飯':'ごはん','米':'ごはん','チキン':'鶏','小麦':'小麦','ミルク':'牛乳','milk':'牛乳'};
+const key=s=>normalize(aliases[s]||s);
+const match=(a,b)=>key(a).includes(key(b))||key(b).includes(key(a));
+let user=null, guest=false, authMode='login', currentMode='gentle', settingsMode='gentle';
+let serviceConfig={ai:false,pilot:false},guestSaved=[],aiEpoch=0;
+const request=async()=>{throw Error('ゲスト体験版ではアカウントとAIは利用できません。');};
+function setMode(mode){currentMode=mode;select('modes','mode',mode);$('mode-pill').textContent=mode==='challenge'?'チャレンジモード':'継続モード';$('coach-copy').textContent=mode==='challenge'?'今日は新しい料理に挑戦してみよう！作りたいものを選んでね。':'今日は気軽に作れる料理を探そう。好きなものを選んでね。';}
+function go(page){
+ $('settings').hidden=page!=='settings';$('kitchen').hidden=page!=='kitchen';$('saved-page').hidden=page!=='saved';
+ for(const [id,active] of [['nav-kitchen',page==='kitchen'],['nav-settings',page==='settings'],['nav-saved',page==='saved']])$(id).setAttribute('aria-current',active?'page':'false');
+ if(page==='settings'){ $('excluded').value=state.excluded.join('、');$('status').textContent='';settingsMode=currentMode;select('modes','mode',settingsMode);$('account-area').hidden=!user;$('delete-password').value='';$('delete-account-status').textContent='';}
+ if(page==='saved')loadSaved();
+}
+let setupMode=null, setupExcluded=[], setupBusy=false;
+function setupStage(step){
+ const ids=['setup-welcome','setup-mode','setup-ingredients'];ids.forEach((id,i)=>$(id).hidden=i!==step);
+ document.querySelectorAll('.setup-track span').forEach((el,i)=>el.classList.toggle('active',i<=step));
+ $('setup-status').textContent='';
+}
+function startSetup(){
+ setupMode=null;setupExcluded=[...state.excluded];$('setup-ingredient-input').value='';select('setup-mode-choices','mode',null);$('setup-next').disabled=true;renderSetupChips();
+ $('auth').hidden=true;$('app-shell').hidden=true;$('setup').hidden=false;setupStage(0);
+}
+function renderSetupChips(){
+ $('setup-chips').replaceChildren();setupExcluded.forEach((item,i)=>{const button=document.createElement('button');button.type='button';button.className='chip';button.textContent=item+' ×';button.setAttribute('aria-label',item+'を削除');button.onclick=()=>{if(!setupBusy){setupExcluded.splice(i,1);renderSetupChips();}};$('setup-chips').append(button);});
+}
+function addSetupIngredients(){const next=[...new Set([...setupExcluded,...split($('setup-ingredient-input').value)])];if(next.join('、').length>300){$('setup-status').textContent='入力は300文字までです。';return false;}setupExcluded=next;$('setup-ingredient-input').value='';renderSetupChips();$('setup-status').textContent='';return true;}
+$('setup-start').onclick=()=>setupStage(1);$('setup-back-welcome').onclick=()=>setupStage(0);
+document.querySelectorAll('#setup-mode-choices button').forEach(b=>b.onclick=()=>{setupMode=b.dataset.mode;select('setup-mode-choices','mode',setupMode);$('setup-next').disabled=false;});
+$('setup-next').onclick=()=>{if(setupMode)setupStage(2);};$('setup-back-modes').onclick=()=>{if(!setupBusy)setupStage(1);};
+$('setup-add-form').onsubmit=e=>{e.preventDefault();if(!setupBusy)addSetupIngredients();};
+$('setup-finish').onclick=async()=>{
+ if(setupBusy||!setupMode||!addSetupIngredients())return;
+ setupBusy=true;['setup-finish','setup-back-modes','setup-exit'].forEach(id=>$(id).disabled=true);$('setup-status').textContent='保存しています…';
+ try{if(user)user=await request('/api/preferences',{mode:setupMode,excluded:setupExcluded.join('、')});state.excluded=[...setupExcluded];setMode(setupMode);$('setup').hidden=true;$('app-shell').hidden=false;go('kitchen');}
+ catch(e){$('setup-status').textContent=e.message;}finally{setupBusy=false;['setup-finish','setup-back-modes','setup-exit'].forEach(id=>$(id).disabled=false);}
+};
+$('setup-exit').onclick=async()=>{if(setupBusy)return;try{if(user)await request('/api/logout',{});exit();}catch(e){alert(e.message);}};
+function enter(u,isGuest,initial=false){
+ user=u;guest=isGuest;guestSaved=[];state.excluded=u?split(u.excluded):[];setMode(u?u.mode:'gentle');$('auth').hidden=true;$('session-label').textContent=u?u.nickname:'ゲスト';$('logout').textContent=u?'ログアウト':'終了';$('storage-note').textContent=u?'設定はアカウントごとに保存されます。':'ゲスト設定は今回のセッションのみです。';$('restart').click();
+ if(initial||u?.setup_complete===false){startSetup();}else{$('setup').hidden=true;$('app-shell').hidden=false;go('kitchen');}
+}
+function setAuthMode(mode){
+ authMode=mode;const signup=mode==='register';$('auth-title').textContent='ゲスト体験版';$('auth-submit').textContent=signup?'アカウントを作成':'ログイン';
+ $('auth-login').setAttribute('aria-pressed',String(!signup));$('auth-switch').setAttribute('aria-pressed',String(signup));$('password').autocomplete=signup?'new-password':'current-password';
+ $('password').minLength=signup?12:0;$('signup-hint').hidden=!signup;$('pilot-field').hidden=!(signup&&serviceConfig.pilot);$('pilot-code').required=signup&&serviceConfig.pilot;$('auth-error').textContent='';
+}
+function hidePassword(){$('password').type='password';$('password-toggle').textContent='表示';$('password-toggle').setAttribute('aria-pressed','false');}
+function exit(){aiEpoch++;user=null;guest=false;guestSaved=[];$('pilot-code').value='';$('setup').hidden=true;$('app-shell').hidden=true;$('auth').hidden=false;$('password').value='';$('nickname').value='';hidePassword();setAuthMode('login');}
+$('auth-login').onclick=()=>setAuthMode('login');
+$('auth-switch').onclick=()=>setAuthMode('register');
+$('password-toggle').onclick=()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('password-toggle').textContent=show?'隠す':'表示';$('password-toggle').setAttribute('aria-pressed',String(show));};
+$('auth-form').onsubmit=async e=>{e.preventDefault();const mode=authMode;const controls=['auth-submit','auth-login','auth-switch','guest'];controls.forEach(id=>$(id).disabled=true);$('auth-error').textContent='';$('auth-submit').textContent='処理中…';
+try{const u=await request('/api/'+mode,{nickname:$('nickname').value.trim(),password:$('password').value,pilot_code:$('pilot-code').value});$('password').value='';hidePassword();enter(u,false,mode==='register');}
+catch(e){$('auth-error').textContent=e.message;}finally{controls.forEach(id=>$(id).disabled=false);$('auth-submit').textContent=authMode==='register'?'アカウントを作成':'ログイン';}};
+$('guest').onclick=()=>enter(null,true,true);
+$('logout').onclick=async()=>{try{if(user)await request('/api/logout',{});exit();}catch(e){alert(e.message);}};
+$('nav-kitchen').onclick=()=>go('kitchen');$('nav-settings').onclick=()=>go('settings');$('nav-saved').onclick=()=>go('saved');
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{settingsMode=b.dataset.mode;select('modes','mode',settingsMode);});
+async function savePreferences(values){const cleaned=[...new Set(values)].join('、');if(cleaned.length>300){$('status').textContent='入力は300文字までです。';return;}const selected=settingsMode;$('save').disabled=true;$('clear').disabled=true;
+try{if(user){user=await request('/api/preferences',{mode:selected,excluded:cleaned});}state.excluded=split(cleaned);setMode(selected);$('excluded').value=cleaned;$('status').textContent='設定を保存しました。';aiEpoch++;$('ai-result').replaceChildren();$('ai-status').textContent='';$('ai-generate').disabled=false;if(!$('results').hidden)renderResults();}catch(e){$('status').textContent=e.message;}finally{$('save').disabled=false;$('clear').disabled=false;}}
+$('save').onclick=()=>savePreferences(split($('excluded').value));$('clear').onclick=()=>savePreferences([]);
+function select(container,attr,value){document.querySelectorAll('#'+container+' button').forEach(b=>{const on=b.dataset[attr]===String(value);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});}
+const typeLabels={meal:'一食',snack:'おやつ',bento:'お弁当',dish:'一品'};
+const cuisineLabels={japanese:'和食',western:'洋食',chinese:'中華',any:'おまかせ'};
+function progress(step){document.querySelectorAll('.progress span').forEach((s,i)=>s.classList.toggle('done',i<step));$('question-progress').textContent=step+' / 5';}
+function reveal(id){const el=$(id);if(el.hidden){el.hidden=false;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}progress(['q1','q2','q3','q4','q5'].filter(x=>!$(x).hidden).length);}
+function renderChips(){$('ingredients').replaceChildren();state.ingredients.forEach((v,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=v+' ×';b.setAttribute('aria-label',v+'を削除');b.onclick=()=>{state.ingredients.splice(i,1);renderChips();};$('ingredients').append(b);});}
+function addIngredients(){state.ingredients=[...new Set([...state.ingredients,...split($('ingredient').value)])].slice(0,20);$('ingredient').value='';renderChips();}
+document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{state.type=b.dataset.type;select('types','type',state.type);reveal('q2');});
+$('ingredient-form').onsubmit=e=>{e.preventDefault();addIngredients();$('ingredient').focus();};
+$('next').onclick=()=>{addIngredients();reveal('q3');};
+$('no-ingredients').onclick=()=>{state.ingredients=[];$('ingredient').value='';renderChips();reveal('q3');};
+document.querySelectorAll('#times button').forEach(b=>b.onclick=()=>{state.time=Number(b.dataset.time);select('times','time',state.time);reveal('q4');});
+document.querySelectorAll('#servings button').forEach(b=>b.onclick=()=>{state.servings=Number(b.dataset.servings);select('servings','servings',state.servings);reveal('q5');});
+document.querySelectorAll('#cuisines button').forEach(b=>b.onclick=()=>{state.cuisine=b.dataset.cuisine;select('cuisines','cuisine',state.cuisine);$('show').disabled=false;});
+function candidates(){
+ return recipes.filter(r=>r.type.includes(state.type)&&r.time<=state.time&&(state.cuisine==='any'||r.cuisine===state.cuisine)&&!state.excluded.some(x=>r.items.some(y=>match(x,y.name))))
+ .map(r=>({r,score:state.ingredients.filter(x=>r.items.some(y=>match(x,y.name))).length}))
+ .sort((a,b)=>b.score-a.score||(currentMode==='challenge'?b.r.steps.length-a.r.steps.length||b.r.time-a.r.time:a.r.time-b.r.time));
+}
+function elem(tag,text,klass){const x=document.createElement(tag);if(text)x.textContent=text;if(klass)x.className=klass;return x;}
+function scaledAmount(item,n){return item.amount===null?item.unit:String(Math.round(item.amount*n*100)/100)+item.unit;}
+function recipeCard(r,score){
+ const card=elem('article','','recipe-card'),top=elem('div','','recipe-top'),title=elem('div');
+ top.append(elem('div',r.icon,'recipe-icon'));title.append(elem('div',cuisineLabels[r.cuisine]+' · 約'+r.time+'分 · '+state.servings+'人分','recipe-meta'),elem('h3',r.name,'recipe-title'));top.append(title);card.append(top);
+ const details=elem('div','','recipe-details');details.append(elem('h4','材料'),elem('div','分量は目安です。調理する人数に合わせて調整できます。','recipe-amount-note'));
+ const ingredients=elem('ul','','recipe-ingredients');for(const item of r.items){const li=elem('li');li.append(elem('span',item.name),elem('span',scaledAmount(item,state.servings)));ingredients.append(li);}details.append(ingredients,elem('h4','作り方'));
+ const steps=elem('ol','','recipe-steps');for(const step of r.steps)steps.append(elem('li',step));details.append(steps);
+ if(state.ingredients.length)details.append(elem('p','希望食材の一致：'+score+' / '+state.ingredients.length+' 件。他の食材が必要な場合があります。','recipe-match'));
+ const stored={name:r.name,time:r.time,cuisine:r.cuisine,source:'sample',servings:state.servings,items:r.items.map(item=>({name:item.name,quantity:scaledAmount(item,state.servings)})),steps:r.steps};
+ details.append(saveControl(stored));card.append(details);return card;
+}
+function renderResults(){
+ const all=candidates();$('ai-panel').hidden=!(serviceConfig.ai&&user);if(state.resultOffset>=all.length)state.resultOffset=0;
+ $('cards').replaceChildren();$('result-summary').replaceChildren();
+ for(const label of [typeLabels[state.type],state.time===999?'時間指定なし':state.time+'分以内',state.servings+'人分',cuisineLabels[state.cuisine]])if(label)$('result-summary').append(elem('span',label));
+ $('result-note').textContent=state.ingredients.length?'希望の食材：'+state.ingredients.join('、')+'。一致する食材が多い順に表示します。':'希望の食材：指定なし';
+ $('more-recipes').hidden=all.length<=3;
+ if(!all.length){$('cards').append(elem('p','条件に合うサンプルレシピがありません。回答を変更して、料理の種類や時間の条件を見直してください。','empty'));return;}
+ for(const {r,score} of all.slice(state.resultOffset,state.resultOffset+3))$('cards').append(recipeCard(r,score));
+}
+$('show').onclick=()=>{if(!state.type||!state.time||!state.servings||!state.cuisine)return;addIngredients();aiEpoch++;$('ai-result').replaceChildren();$('ai-status').textContent='';$('ai-generate').disabled=false;state.resultOffset=0;$('wizard').hidden=true;$('results').hidden=false;renderResults();$('results').scrollIntoView({block:'start'});};
+$('more-recipes').onclick=()=>{const all=candidates();state.resultOffset=(state.resultOffset+3>=all.length)?0:state.resultOffset+3;renderResults();};
+$('edit').onclick=()=>{aiEpoch++;$('results').hidden=true;$('wizard').hidden=false;$('q1').scrollIntoView({block:'start'});};
+$('restart').onclick=()=>{aiEpoch++;$('ai-result').replaceChildren();$('ai-status').textContent='';$('ai-generate').disabled=false;state.type=null;state.ingredients=[];state.time=null;state.servings=null;state.cuisine=null;state.resultOffset=0;select('types','type',null);select('times','time',null);select('servings','servings',null);select('cuisines','cuisine',null);$('ingredient').value='';renderChips();['q2','q3','q4','q5'].forEach(id=>$(id).hidden=true);$('show').disabled=true;$('wizard').hidden=false;$('results').hidden=true;progress(1);};
+function saveControl(recipe){
+ const wrap=elem('div','','recipe-save'),button=elem('button','♡ 料理を保存','secondary'),status=elem('span','','muted');button.type='button';
+ button.onclick=async()=>{button.disabled=true;try{if(user){await request('/api/saved',{recipe});}else if(!guestSaved.some(x=>JSON.stringify(x.recipe)===JSON.stringify(recipe))){guestSaved.unshift({id:Date.now()+Math.random(),recipe});}
+ button.textContent='✓ 保存済み';status.textContent=user?'アカウントに保存しました。':'ゲストの保存は今回のみです。';}catch(e){status.textContent=e.message;button.disabled=false;}};
+ wrap.append(button,status);return wrap;
+}
+function storedCard(r,entry=null){
+ const card=elem('article','','recipe-card'),top=elem('div','','recipe-top'),title=elem('div');
+ top.append(elem('div',r.source==='ai'?'✨':'🍴','recipe-icon'));title.append(elem('div',(r.source==='ai'?'AIの提案':'サンプル料理')+' · 約'+r.time+'分 · '+r.servings+'人分','recipe-meta'),elem('h3',r.name,'recipe-title'));top.append(title);card.append(top);
+ const details=elem('div','','recipe-details');details.append(elem('h4','材料'));const list=elem('ul','','recipe-ingredients');for(const item of r.items){const li=elem('li');li.append(elem('span',item.name),elem('span',item.quantity));list.append(li);}details.append(list,elem('h4','作り方'));const steps=elem('ol','','recipe-steps');for(const step of r.steps)steps.append(elem('li',step));details.append(steps);
+ if(entry){const remove=elem('button','保存から削除','secondary');remove.type='button';remove.onclick=async()=>{try{if(user)await request('/api/saved/delete',{id:entry.id});else guestSaved=guestSaved.filter(x=>x.id!==entry.id);loadSaved();}catch(e){$('saved-status').textContent=e.message;}};details.append(elem('div','','saved-actions'));details.children[details.children.length-1].append(remove);}else details.append(saveControl(r));card.append(details);return card;
+}
+async function loadSaved(){
+ $('saved-cards').replaceChildren();$('saved-status').textContent='読み込み中…';const active=user;
+ try{const list=active?(await request('/api/saved')).recipes:guestSaved;if(user!==active||$('saved-page').hidden)return;
+ $('saved-status').textContent='';if(!list.length)$('saved-cards').append(elem('p','まだ保存した料理はありません。キッチンで料理を探してね。','saved-empty'));else for(const entry of list)$('saved-cards').append(storedCard(entry.recipe,entry));}
+ catch(e){$('saved-status').textContent=e.message;}
+}
+$('ai-generate').onclick=async()=>{
+ if(!user||!serviceConfig.ai)return;
+ const epoch=++aiEpoch;$('ai-generate').disabled=true;$('ai-status').textContent='テンシが料理を考えています…';$('ai-result').replaceChildren();
+ try{const response=await request('/api/ai',{type:state.type,time:state.time,servings:state.servings,cuisine:state.cuisine,ingredients:state.ingredients});if(epoch!==aiEpoch)return;$('ai-status').textContent='';$('ai-result').append(storedCard(response.recipe));}
+ catch(e){if(epoch===aiEpoch)$('ai-status').textContent=e.message;}finally{if(epoch===aiEpoch)$('ai-generate').disabled=false;}
+};
+$('delete-account-form').onsubmit=async e=>{e.preventDefault();if(!confirm('このアカウントを削除しますか？この操作は取り消せません。'))return;try{await request('/api/account/delete',{password:$('delete-password').value});exit();}catch(e){$('delete-account-status').textContent=e.message;}finally{$('delete-password').value='';}};
+// No account or API calls in this self-contained preview.
+</script>
+</body>
+</html>
